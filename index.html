@@ -185,9 +185,7 @@ message+=item.name+' x '+item.qty+' = Rs.'+(item.price*item.qty)+'\n';
 });
 message+='\nTotal: Rs.'+getTotal();
 message+='\n\nPlease confirm my order.';
-window.open('https://wa.me/919095536100?text='+encodeURIComponent(message),'_blank');
-}
-
+whatsappWindow.location.href='https://wa.me/919095536100?text='+encodeURIComponent(message);
 function payUPI(){
 if(cartItems.length===0){alert('Please add items to your cart.');return;}
 let total=getTotal();
