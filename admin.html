@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VETRI Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f4;font-family:Arial;color:#20352a}
+header{background:#176b43;color:white;padding:20px;text-align:center}
+main{max-width:900px;margin:auto;padding:15px}
+.card{background:white;padding:16px;margin:12px 0;border-radius:13px;box-shadow:0 2px 10px #0001}
+input,button,select{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #ddd;font-size:15px}
+button{background:#176b43;color:white;border:0;font-weight:bold}
+.secondary{background:#555}
+.danger{background:#a33}
+.order{border-bottom:1px solid #ddd;padding:12px 0}
+.small{color:#666;font-size:13px}
+h2{color:#176b43}
+@media print{
+header,#login,#controls,.no-print{display:none!important}
+body{background:white}
+.card{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>VETRI Fruit Salad</h1>
+<p>Admin Dashboard</p>
+</header>
+
+<main>
+<div class="card" id="login">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMessage" class="small"></p>
+</div>
+
+<div id="dashboard" style="display:none">
+<div class="card">
+<h2>Sales Overview</h2>
+<p>Total Orders: <b id="orderCount">0</b></p>
+<p>Total Sales: <b id="sales">₹0</b></p>
+<button onclick="loadOrders()">Refresh Orders</button>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div class="card" id="controls">
+<h2>Order Management</h2>
+<div id="orders">Loading...</div>
+</div>
+
+<div class="card" id="invoice">
+<h2>Customer Invoice</h2>
+<p>Select an order and press Print Bill.</p>
+<div id="bill"></div>
+<button onclick="window.print()">Print / Save PDF</button>
+</div>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://supabase.com/dashboard/project/atxwszzxwfwiwyltnydh/settings/api-keys";
+const SUPABASE_KEY = "sb_publishable_BocOZgppTDj_Zn6rxsj6BQ_zVg_bDcE";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let allOrders = [];
+
+async function login(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const msg=document.getElementById('loginMessage');
+
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+
+  if(error){msg.textContent=error.message;return;}
+
+  document.getElementById('login').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  loadOrders();
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+async function loadOrders(){
+  const {data,error}=await db.from('orders')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    document.getElementById('orders').textContent=error.message;
+    return;
+  }
+
+  allOrders=data||[];
+  document.getElementById('orderCount').textContent=allOrders.length;
+
+  const total=allOrders.reduce((s,o)=>s+Number(o.total||0),0);
+  document.getElementById('sales').textContent='₹'+total.toFixed(2);
+
+  const box=document.getElementById('orders');
+
+  if(!allOrders.length){
+    box.textContent='No orders found.';
+    return;
+  }
+
+  box.innerHTML=allOrders.map((o,i)=>`
+    <div class="order">
+      <b>Order #${o.id}</b>
+      <p>Customer: ${safe(o.customer_name)}</p>
+      <p>Mobile: ${safe(o.mobile)}</p>
+      <p>Order Type: ${safe(o.delivery_type)}</p>
+      <p>Address: ${safe(o.address)}</p>
+      <p>Total: ₹${Number(o.total).toFixed(2)}</p>
+      <p>Payment: ${safe(o.payment_method)} | ${safe(o.payment_status)}</p>
+      <p>Status: ${safe(o.order_status)}</p>
+      <select id="status${i}">
+        <option>New</option>
+        <option>Accepted</option>
+        <option>Preparing</option>
+        <option>Completed</option>
+        <option>Rejected</option>
+      </select>
+      <select id="pay${i}">
+        <option>Pending</option>
+        <option>Paid</option>
+      </select>
+      <button onclick="updateOrder(${i})">Update Order</button>
+      <button class="secondary" onclick="makeBill(${i})">View / Print Bill</button>
+    </div>
+  `).join('');
+
+  allOrders.forEach((o,i)=>{
+    document.getElementById('status'+i).value=o.order_status||'New';
+    document.getElementById('pay'+i).value=o.payment_status||'Pending';
+  });
+}
+
+function safe(value){
+  return String(value??'-').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+async function updateOrder(i){
+  const o=allOrders[i];
+  const order_status=document.getElementById('status'+i).value;
+  const payment_status=document.getElementById('pay'+i).value;
+
+  const {error}=await db.from('orders').update({
+    order_status,payment_status
+  }).eq('id',o.id);
+
+  if(error){alert(error.message);return;}
+  alert('Order updated successfully');
+  loadOrders();
+}
+
+function makeBill(i){
+  const o=allOrders[i];
+  let items=o.items;
+  if(typeof items==='string'){
+    try{items=JSON.parse(items)}catch(e){items=[]}
+  }
+  if(!Array.isArray(items))items=[];
+
+  const rows=items.map(x=>`
+    <tr>
+      <td>${safe(x.name)}</td>
+      <td>${safe(x.qty)}</td>
+      <td>₹${Number(x.price||0)}</td>
+      <td>₹${Number(x.price||0)*Number(x.qty||0)}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('bill').innerHTML=`
+    <h2>VETRI Fruit Salad</h2>
+    <p>Tirukovilur, Villupuram, Tamil Nadu</p>
+    <hr>
+    <p>Invoice No: ${safe(o.id)}</p>
+    <p>Customer: ${safe(o.customer_name)}</p>
+    <p>Mobile: ${safe(o.mobile)}</p>
+    <p>Date: ${new Date(o.created_at).toLocaleString()}</p>
+    <table width="100%" border="1" cellspacing="0" cellpadding="7">
+      <tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
+      ${rows}
+    </table>
+    <h3>Total: ₹${Number(o.total).toFixed(2)}</h3>
+    <p>Payment: ${safe(o.payment_method)} - ${safe(o.payment_status)}</p>
+    <p>Thank you for choosing VETRI!</p>
+  `;
+}
+</script>
+</body>
+</html>
