@@ -154,7 +154,27 @@ let payment=document.getElementById('payment').value;
 if(!name||!mobile){alert('Please enter your name and mobile number.');return;}
 if(delivery==='Home Delivery'&&!address){alert('Please enter your delivery address.');return;}
 
-let message='VETRI FRUIT SALAD ORDER%0A';
+const whatsappWindow = window.open('', '_blank');
+
+const { error: saveError } = await supabaseClient
+.from('orders')
+.insert([{
+  customer_name: name,
+  mobile: mobile,
+  delivery_type: delivery === 'Home Delivery' ? 'Home Delivery' : 'Takeaway',
+  address: address,
+  items: cartItems,
+  total: getTotal(),
+  payment_method: payment,
+  payment_status: 'Pending',
+  order_status: 'New'
+}]);
+
+if (saveError) {
+  if (whatsappWindow) whatsappWindow.close();
+  alert('Order save failed: ' + saveError.message);
+  return;
+} let message='VETRI FRUIT SALAD ORDER%0A';
 message='VETRI FRUIT SALAD ORDER\n\n';
 message+='Name: '+name+'\nMobile: '+mobile+'\n';
 message+='Order Type: '+delivery+'\n';
