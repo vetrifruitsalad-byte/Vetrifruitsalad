@@ -143,7 +143,7 @@ cart.innerHTML=cartItems.map((item,i)=>
 document.getElementById('total').textContent=getTotal();
 }
 
-async function orderWhatsApp(){
+async function orderWhatsApp()
 if(cartItems.length===0){alert('Please add items to your cart.');return;}
 let name=document.getElementById('customer').value.trim();
 let mobile=document.getElementById('mobile').value.trim();
