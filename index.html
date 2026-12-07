@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,23 +7,25 @@
 <title>VETRI Fruit Salad</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fffdf5;color:#26352a}
-header{background:#174d32;color:white;padding:22px;text-align:center}
-header h1{font-size:30px;margin:0}
+body{margin:0;font-family:Arial,sans-serif;background:#fffaf0;color:#263326}
+header{background:#176b43;color:white;text-align:center;padding:28px 15px}
+header h1{margin:0;font-size:30px}
 header p{margin:8px 0 0}
-.hero{text-align:center;padding:55px 20px;background:#e8f4df}
-.hero h2{font-size:32px;margin:0 0 12px}
-.hero p{font-size:17px}
-.btn{background:#f2a900;color:#222;padding:12px 22px;border:0;border-radius:25px;font-weight:bold;cursor:pointer}
-section{padding:28px 16px;max-width:900px;margin:auto}
-h2{text-align:center;color:#174d32}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-.item{background:white;padding:20px;border-radius:14px;text-align:center;box-shadow:0 3px 12px #0001}
-.food{font-size:48px}
-.price{font-size:21px;color:#168047;font-weight:bold}
-.item button{margin-top:10px}
-.cart{background:#edf5e9;border-radius:14px;padding:20px}
-footer{background:#174d32;color:white;text-align:center;padding:22px}
+.container{max-width:850px;margin:auto;padding:18px}
+h2{color:#176b43}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.item,.order{background:white;border-radius:14px;padding:18px;box-shadow:0 3px 12px #00000012}
+.item h3{margin:5px 0}
+.price{font-size:20px;color:#176b43;font-weight:bold}
+button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer}
+.add{background:#176b43;color:white;width:100%;margin-top:10px}
+.action{width:100%;margin-top:10px;background:#176b43;color:white}
+.whatsapp{background:#168b48;color:white}
+.upi{background:#5b45a0;color:white}
+input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.cartline{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee}
+.total{font-size:22px;font-weight:bold;color:#176b43;margin-top:15px}
+footer{text-align:center;background:#176b43;color:white;padding:18px;margin-top:25px}
 </style>
 </head>
 <body>
@@ -32,98 +33,138 @@ footer{background:#174d32;color:white;text-align:center;padding:22px}
 <header>
 <h1>🍓 VETRI Fruit Salad</h1>
 <p>Fresh • Healthy • Delicious</p>
+<p>Tirukovilur, Villupuram, Tamil Nadu</p>
 </header>
 
-<div class="hero">
-<h2>Freshness in Every Bite!</h2>
-<p>Enjoy delicious, freshly prepared fruit salads.</p>
-<p><b>Takeaway & Home Delivery</b></p>
-<a href="#menu"><button class="btn">Explore Our Menu</button></a>
-</div>
-
-<section id="menu">
+<div class="container">
 <h2>Our Menu</h2>
 <div class="menu">
-
 <div class="item">
-<div class="food">🍉</div>
-<h3>Classic Fruit Salad</h3>
-<p>Fresh seasonal fruits</p>
-<p class="price">₹59</p>
-<button class="btn" onclick="add('Classic Fruit Salad',59)">Add to Cart</button>
+<h3>🍎 Classic Fruit Salad</h3>
+<p>Fresh mixed seasonal fruits</p>
+<div class="price">₹59</div>
+<button class="add" onclick="addItem('Classic Fruit Salad',59)">Add to Cart</button>
 </div>
-
 <div class="item">
-<div class="food">🍎</div>
-<h3>Special Fruit Salad</h3>
-<p>A delicious fruit mix</p>
-<p class="price">₹79</p>
-<button class="btn" onclick="add('Special Fruit Salad',79)">Add to Cart</button>
+<h3>🍇 Special Fruit Salad</h3>
+<p>Special fresh fruit combination</p>
+<div class="price">₹79</div>
+<button class="add" onclick="addItem('Special Fruit Salad',79)">Add to Cart</button>
 </div>
-
 <div class="item">
-<div class="food">🍓</div>
-<h3>Premium Fruit Salad</h3>
-<p>Our premium fruit selection</p>
-<p class="price">₹99</p>
-<button class="btn" onclick="add('Premium Fruit Salad',99)">Add to Cart</button>
+<h3>🍓 Premium Fruit Salad</h3>
+<p>Premium delicious fruit mix</p>
+<div class="price">₹99</div>
+<button class="add" onclick="addItem('Premium Fruit Salad',99)">Add to Cart</button>
+</div>
 </div>
 
-</div>
-</section>
+<div class="order" style="margin-top:22px">
+<h2>🛒 Your Cart</h2>
+<div id="cart">Your cart is empty.</div>
+<div class="total">Total: ₹<span id="total">0</span></div>
 
-<section>
-<h2>Your Order</h2>
-<div class="cart">
-<div id="orders">Your cart is empty.</div>
-<h3>Total: ₹<span id="total">0</span></h3>
-<p>Payment: UPI or Cash on Delivery</p>
-<button class="btn" onclick="copyOrder()">Copy Order</button>
-</div>
-<p id="message" style="text-align:center"></p>
-</section>
+<h2>Customer Details</h2>
+<label>Your Name</label>
+<input id="customer" placeholder="Enter your name">
 
-<section>
-<h2>Visit Us</h2>
-<p style="text-align:center">
-<b>VETRI Fruit Salad</b><br>
-Tirukovilur, Villupuram, Tamil Nadu
-</p>
-</section>
+<label>Mobile Number</label>
+<input id="mobile" type="tel" placeholder="Enter your mobile number">
+
+<label>Order Type</label>
+<select id="delivery">
+<option>Home Delivery</option>
+<option>Takeaway</option>
+</select>
+
+<label>Delivery Address (for home delivery)</label>
+<input id="address" placeholder="Enter delivery address">
+
+<label>Payment Method</label>
+<select id="payment">
+<option>UPI Payment</option>
+<option>Cash on Delivery</option>
+</select>
+
+<button class="action whatsapp" onclick="orderWhatsApp()">Order on WhatsApp</button>
+<button class="action upi" onclick="payUPI()">Pay via UPI</button>
+<p style="font-size:13px;color:#666">UPI payment is subject to your payment app and bank. Please verify payment before confirming your order.</p>
+</div>
+</div>
 
 <footer>
-<p>© 2026 VETRI Fruit Salad</p>
-<p>Freshness You Can Taste!</p>
+<strong>VETRI Fruit Salad</strong>
+<p>For Orders: 9095536100</p>
+<p>Thank you for choosing us! ❤️</p>
 </footer>
 
 <script>
-let cart=[];
-function add(name,price){
- cart.push({name,price});
- showCart();
+let cartItems=[];
+
+function addItem(name,price){
+let found=cartItems.find(x=>x.name===name);
+if(found){found.qty++}
+else{cartItems.push({name,price,qty:1})}
+showCart();
 }
+
+function changeQty(index,amount){
+cartItems[index].qty+=amount;
+if(cartItems[index].qty<=0)cartItems.splice(index,1);
+showCart();
+}
+
+function getTotal(){
+return cartItems.reduce((sum,item)=>sum+item.price*item.qty,0);
+}
+
 function showCart(){
- let total=0;
- let html="";
- cart.forEach((item,i)=>{
- total+=item.price;
- html+=`<p>${i+1}. ${item.name} - ₹${item.price}</p>`;
- });
- document.getElementById("orders").innerHTML=html||"Your cart is empty.";
- document.getElementById("total").textContent=total;
+let cart=document.getElementById('cart');
+if(cartItems.length===0){
+cart.innerHTML='Your cart is empty.';
+}else{
+cart.innerHTML=cartItems.map((item,i)=>
+`<div class="cartline">
+<span>${item.name} × ${item.qty} — ₹${item.price*item.qty}</span>
+<span>
+<button onclick="changeQty(${i},-1)">−</button>
+<button onclick="changeQty(${i},1)">+</button>
+</span>
+</div>`).join('');
 }
-function copyOrder(){
- if(cart.length===0){
-  document.getElementById("message").textContent="Please add items first.";
-  return;
- }
- let total=cart.reduce((s,x)=>s+x.price,0);
- let msg="VETRI Fruit Salad Order\n"+cart.map(x=>x.name+" - Rs."+x.price).join("\n")+"\nTotal: Rs."+total+"\nPlease confirm my order.";
- if(navigator.clipboard){
-  navigator.clipboard.writeText(msg).then(()=>document.getElementById("message").textContent="Order copied! Please share it with the shop.");
- }else{
-  document.getElementById("message").textContent=msg;
- }
+document.getElementById('total').textContent=getTotal();
+}
+
+function orderWhatsApp(){
+if(cartItems.length===0){alert('Please add items to your cart.');return;}
+let name=document.getElementById('customer').value.trim();
+let mobile=document.getElementById('mobile').value.trim();
+let delivery=document.getElementById('delivery').value;
+let address=document.getElementById('address').value.trim();
+let payment=document.getElementById('payment').value;
+
+if(!name||!mobile){alert('Please enter your name and mobile number.');return;}
+if(delivery==='Home Delivery'&&!address){alert('Please enter your delivery address.');return;}
+
+let message='VETRI FRUIT SALAD ORDER%0A';
+message='VETRI FRUIT SALAD ORDER\n\n';
+message+='Name: '+name+'\nMobile: '+mobile+'\n';
+message+='Order Type: '+delivery+'\n';
+if(delivery==='Home Delivery')message+='Address: '+address+'\n';
+message+='Payment: '+payment+'\n\nItems:\n';
+cartItems.forEach(item=>{
+message+=item.name+' x '+item.qty+' = Rs.'+(item.price*item.qty)+'\n';
+});
+message+='\nTotal: Rs.'+getTotal();
+message+='\n\nPlease confirm my order.';
+window.open('https://wa.me/919095536100?text='+encodeURIComponent(message),'_blank');
+}
+
+function payUPI(){
+if(cartItems.length===0){alert('Please add items to your cart.');return;}
+let total=getTotal();
+let link='upi://pay?pa=prabakarvp%40ibl&pn=VETRI%20Fruit%20Salad&am='+total+'&cu=INR&tn=Fruit%20Salad%20Order';
+window.location.href=link;
 }
 </script>
 </body>
