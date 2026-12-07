@@ -27,7 +27,14 @@ input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;bor
 .total{font-size:22px;font-weight:bold;color:#176b43;margin-top:15px}
 footer{text-align:center;background:#176b43;color:white;padding:18px;margin-top:25px}
 </style>
-</head>
+</head><script>
+const SUPABASE_URL = "https://atxwszzxwfwiwyltnydh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_BocOZgppTDj_Zn6rxsj6BQ_zVg_bDcE";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <body>
 
