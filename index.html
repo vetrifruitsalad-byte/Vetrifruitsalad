@@ -172,9 +172,8 @@ alert('ORDER BUTTON WORKING');
   const whatsappWindow=window.open('about:blank','_blank');
 
   const {error:saveError}=await supabaseClient
-   alert('SUPABASE RESPONSE RECEIVED');
   .from('orders')
-    .insert([{
+  .insert([{
       customer_name:name,
       mobile:mobile,
       delivery_type:delivery,
