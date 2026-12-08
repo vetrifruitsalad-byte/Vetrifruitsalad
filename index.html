@@ -1,4 +1,4 @@
-இji
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -203,6 +203,23 @@ return;
   }
 
   window.location.href=whatsappURL;
+}
+
+function payUPI(){
+  if(cartItems.length===0){
+    alert('Please add items to your cart first.');
+    return;
+  }
+
+  let total=getTotal();
+
+  let upiURL='upi://pay?pa=prabakarvp@ibl'
+    +'&pn=VETRI%20Fruit%20Salad'
+    +'&am='+total
+    +'&cu=INR'
+    +'&tn=Fruit%20Salad%20Order';
+
+  window.location.href=upiURL;
 }
 
 </script>
