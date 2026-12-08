@@ -143,54 +143,76 @@ cart.innerHTML=cartItems.map((item,i)=>
 document.getElementById('total').textContent=getTotal();
 }
 
+
 async function orderWhatsApp(){
-if(cartItems.length===0){alert('Please add items to your cart.');return;}
-let name=document.getElementById('customer').value.trim();
-let mobile=document.getElementById('mobile').value.trim();
-let delivery=document.getElementById('delivery').value;
-let address=document.getElementById('address').value.trim();
-let payment=document.getElementById('payment').value;
+  if(cartItems.length===0){
+    alert('Please add items to your cart.');
+    return;
+  }
 
-if(!name||!mobile){alert('Please enter your name and mobile number.');return;}
-if(delivery==='Home Delivery'&&!address){alert('Please enter your delivery address.');return;}
+  let name=document.getElementById('customer').value.trim();
+  let mobile=document.getElementById('mobile').value.trim();
+  let delivery=document.getElementById('delivery').value;
+  let address=document.getElementById('address').value.trim();
+  let payment=document.getElementById('payment').value;
 
-const whatsappWindow = window.open('', '_blank');
+  if(!name||!mobile){
+    alert('Please enter your name and mobile number.');
+    return;
+  }
 
-const { error: saveError } = await supabaseClient
-.from('orders')
-.insert([{
-  customer_name: name,
-  mobile: mobile,
-  delivery_type: delivery === 'Home Delivery' ? 'Home Delivery' : 'Takeaway',
-  address: address,
-  items: cartItems,
-  total: getTotal(),
-  payment_method: payment,
-  payment_status: 'Pending',
-  order_status: 'New'
-}]);
+  if(delivery==='Home Delivery'&&!address){
+    alert('Please enter your delivery address.');
+    return;
+  }
 
-if (saveError) {
-  if (whatsappWindow) whatsappWindow.close();
-  alert('Order save failed: ' + saveError.message);
-  return;
-} let message='VETRI FRUIT SALAD ORDER%0A';
-message='VETRI FRUIT SALAD ORDER\n\n';
-message+='Name: '+name+'\nMobile: '+mobile+'\n';
-message+='Order Type: '+delivery+'\n';
-if(delivery==='Home Delivery')message+='Address: '+address+'\n';
-message+='Payment: '+payment+'\n\nItems:\n';
-cartItems.forEach(item=>{
-message+=item.name+' x '+item.qty+' = Rs.'+(item.price*item.qty)+'\n';
-});
-message+='\nTotal: Rs.'+getTotal();
-message+='\n\nPlease confirm my order.';
-whatsappWindow.location.href='https://wa.me/919095536100?text='+encodeURIComponent(message);
-}function payUPI(){
-if(cartItems.length===0){alert('Please add items to your cart.');return;}
-let total=getTotal();
-let link='upi://pay?pa=prabakarvp%40ibl&pn=VETRI%20Fruit%20Salad&am='+total+'&cu=INR&tn=Fruit%20Salad%20Order';
-window.location.href=link;
+  const whatsappWindow=window.open('about:blank','_blank');
+
+  const {error:saveError}=await supabaseClient
+    .from('orders')
+    .insert([{
+      customer_name:name,
+      mobile:mobile,
+      delivery_type:delivery,
+      address:address,
+      items:cartItems,
+      total:getTotal(),
+      payment_method:payment,
+      payment_status:'Pending',
+      order_status:'New'
+    }]);
+
+  if(saveError){
+    if(whatsappWindow)whatsappWindow.close();
+    alert('Order save failed: '+saveError.message);
+    return;
+  }
+
+  let message='VETRI FRUIT SALAD ORDER\n\n';
+  message+='Name: '+name+'\nMobile: '+mobile+'\n';
+  message+='Order Type: '+delivery+'\n';
+  if(delivery==='Home Delivery')message+='Address: '+address+'\n';
+  message+='Payment: '+payment+'\n\nItems:\n';
+
+  cartItems.forEach(item=>{
+    message+=item.name+' x '+item.qty+' = Rs.'+(item.price*item.qty)+'\n';
+  });
+
+  message+='\nTotal: Rs.'+getTotal();
+  message+='\n\nPlease confirm my order.';
+
+  whatsappWindow.location.href='https://wa.me/919095536100?text='+encodeURIComponent(message);
+}
+
+function payUPI(){
+  if(cartItems.length===0){
+    alert('Please add items to your cart.');
+    return;
+  }
+
+  let total=getTotal();
+  let link='upi://pay?pa=prabakarvp%40ibl&pn=VETRI%20Fruit%20Salad&am='+total+'&cu=INR&tn=Fruit%20Salad%20Order';
+  window.location.href=link;
 }
 </script>
 </body>
