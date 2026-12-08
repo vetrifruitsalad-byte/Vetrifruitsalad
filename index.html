@@ -168,9 +168,9 @@ async function orderWhatsApp(){
     alert('Please enter your delivery address.');
     return;
   }
-alert('ORDER BUTTON WORKING');
+alert('1. BUTTON OK');
   const whatsappWindow=null;
-
+alert('2. STARTING DATABASE SAVE');
   const {error:saveError}=await supabaseClient
   .from('orders')
   .insert([{
