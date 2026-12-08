@@ -148,6 +148,7 @@ document.getElementById('total').textContent=getTotal();
 
 
 async 
+
 function orderWhatsApp(){
   if(cartItems.length===0){
     alert('Please add items to your cart.');
@@ -170,15 +171,13 @@ function orderWhatsApp(){
     return;
   }
 
+  let total=getTotal();
+
   let message='VETRI FRUIT SALAD ORDER\n\n';
   message+='Name: '+name+'\n';
   message+='Mobile: '+mobile+'\n';
   message+='Order Type: '+delivery+'\n';
-
-  if(delivery==='Home Delivery'){
-    message+='Address: '+address+'\n';
-  }
-
+  if(delivery==='Home Delivery') message+='Address: '+address+'\n';
   message+='Payment: '+payment+'\n\nItems:\n';
 
   cartItems.forEach(item=>{
@@ -186,12 +185,23 @@ function orderWhatsApp(){
       (item.price*item.qty)+'\n';
   });
 
-  message+='\nTotal: Rs.'+getTotal();
+  message+='\nTotal: Rs.'+total;
   message+='\n\nPlease confirm my order.';
 
-  window.location.href=
-    'https://wa.me/919095536100?text='+
+  let whatsappURL='https://wa.me/919095536100?text='+
     encodeURIComponent(message);
+
+  if(payment==='UPI Payment'){
+    let upiURL='upi://pay?pa=prabakarvp@ibl'
+      +'&pn=VETRI%20Fruit%20Salad'
+      +'&am='+total
+      +'&cu=INR'
+      +'&tn=Fruit%20Salad%20Order';
+
+    window.open(upiURL,'_blank');
+  }
+
+  window.location.href=whatsappURL;
 }
 
 </script>
