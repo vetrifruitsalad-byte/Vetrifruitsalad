@@ -112,7 +112,8 @@ const supabaseClient = window.supabase.createClient(
 let cartItems=[];
 
 function addItem(name,price){
-let found=cartItems.find(x=>x.name===name);
+alert('Add to Cart working');
+  let found=cartItems.find(x=>x.name===name);
 if(found){found.qty++}
 else{cartItems.push({name,price,qty:1})}
 showCart();
